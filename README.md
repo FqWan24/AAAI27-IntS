@@ -1,6 +1,5 @@
-# IntS²
+# Integrating Task-Specific and Shared Cross-Modal Knowledge for CLIP-based Class-Incremental Learning
 
-**Integrating Task-Specific and Shared Cross-Modal Knowledge for CLIP-based Class-Incremental Learning**
 
 IntS² learns new classes from a sequence of tasks without storing past images. A shared projection captures correlations between images and text across tasks. A separate projection preserves the correlations within each task. At test time, the shared scores determine how much each task contributes to the prediction. The model predicts over all seen classes without a task ID.
 
