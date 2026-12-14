@@ -48,10 +48,15 @@ def parser() -> argparse.ArgumentParser:
     cli.add_argument("--order-seed", type=int, help="override the protocol class order seed")
     cli.add_argument("--mode", choices=IntS2.MODES, default="full", help="inference variant")
     cli.add_argument(
-        "--epochs", type=int, default=6, help="adaptation epochs on task 1, zero to skip"
+        "--epochs", type=int, default=5, help="adaptation epochs on task 1, zero to skip"
     )
-    cli.add_argument("--lr", type=float, default=5e-6, help="effective initial SGD learning rate")
-    cli.add_argument("--batch-size", type=int, help="override the protocol adaptation batch size")
+    cli.add_argument("--lr", type=float, default=1e-6, help="effective initial SGD learning rate")
+    cli.add_argument(
+        "--batch-size",
+        type=int,
+        default=argparse.SUPPRESS,
+        help="override the adaptation batch size (64 in all supplied protocols)",
+    )
     cli.add_argument(
         "--cca-batch-size", type=int, default=64, help="statistics and evaluation batch size"
     )
@@ -79,7 +84,7 @@ def main(argv=None):
     protocol = protocols[args.config]
     if args.order_seed is not None:
         protocol = replace(protocol, order_seed=args.order_seed)
-    if args.batch_size is not None:
+    if hasattr(args, "batch_size"):
         protocol = replace(protocol, batch_size=args.batch_size)
     if args.workers < 0 or args.epochs < 0 or args.rff_dim < 1:
         cli.error("Workers and epochs must be nonnegative and the feature dimension positive.")

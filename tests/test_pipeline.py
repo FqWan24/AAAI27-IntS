@@ -22,6 +22,7 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(len(protocols), 44)
         for name, protocol in protocols.items():
             with self.subTest(config=name):
+                self.assertEqual(protocol.batch_size, 64)
                 labels, templates = metadata(protocol.dataset)
                 self.assertTrue(all(t.count("{}") == 1 for t in templates))
                 order = class_order(len(labels), protocol.order_seed)
@@ -81,10 +82,6 @@ class PipelineTests(unittest.TestCase):
                 tmp,
                 "--rff-dim",
                 "16",
-                "--epochs",
-                "1",
-                "--lr",
-                "0.001",
             ]
             mapping = io.StringIO()
             with redirect_stdout(mapping):
@@ -99,6 +96,10 @@ class PipelineTests(unittest.TestCase):
             self.assertFalse(any(p.requires_grad for p in model.parameters()))
             self.assertFalse(torch.equal(before, model.visual.conv1.weight))
             report = json.loads(next(root.glob("*.json")).read_text(encoding="utf-8"))
+            self.assertEqual(report["settings"]["epochs"], 5)
+            self.assertEqual(report["settings"]["lr"], 1e-6)
+            self.assertEqual(report["protocol"]["batch_size"], 64)
+            self.assertEqual(report["settings"]["cca_batch_size"], 64)
             stages = report["stages"]
             self.assertEqual([m["seen_classes"] for m in stages], [50, 60, 70, 80, 90, 100])
             self.assertEqual(report["last"], stages[-1]["top1"])

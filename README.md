@@ -103,15 +103,15 @@ Each run writes a timestamped JSON file in `results/` or `--output-dir`. The fil
 | Parameter | Release default |
 | --- | --- |
 | Backbone | OpenCLIP ViT-B/16, `laion400m_e32` |
-| First-task adaptation | 6 epochs, SGD, initial learning rate `5e-6`, cosine decay |
+| First-task adaptation | 5 epochs, SGD, initial learning rate `1e-6`, cosine decay |
 | Momentum and weight decay | 0.9 and 0.05 |
-| Adaptation batch size | 8 or 64, per protocol |
+| Adaptation batch size | 64 for all protocols |
 | CCA and evaluation batch size | 64 |
 | Random Fourier features | 6,144 dimensions, bandwidth 1.0, seed 0 |
 | Ridge coefficient and retained energy | 0.01 and 0.99 |
 | PyTorch seed | 1, independent of the class-order seed |
 
-The defaults follow the archived training configurations. To select the manuscript's first-task settings, add `--epochs 5 --lr 1e-6 --batch-size 64`. The CLI accepts the effective learning rate directly. Use `--order-seed`, `--seed`, and `--rff-seed` to control the class order, training randomness, and random feature map separately.
+All 44 protocols use the paper's first-task fine-tuning settings by default. You can override them with `--epochs`, `--lr`, and `--batch-size`. The optimizer uses `--lr` directly as its initial learning rate. Use `--order-seed`, `--seed`, and `--rff-seed` to control the class order, training randomness, and random feature map separately.
 
 The reference experiments used Python 3.11, PyTorch 2.9.1, torchvision 0.24.1, NumPy 2.2.6, and OpenCLIP 3.3.0. The release removes auxiliary evaluation passes and reuses frozen text embeddings. Changes in data order, batch composition, hardware, and numerical libraries can affect results. The offline tests check the implementation. Full benchmark scores have not been re-evaluated with this release.
 
@@ -155,7 +155,7 @@ text = normalize(torch.randn(4, 16), dim=1)
 for start in (0, 2):
     labels = torch.tensor([start, start + 1] * 8)
     images = normalize(text[labels] + 0.1 * torch.randn(16, 16), dim=1)
-    head.fit_task([(images, labels)], text[:start + 2])
+    head.fit_task([(images, labels)], text[: start + 2])
 
 scores = head.scores(torch.randn(3, 16))
 assert scores.shape == (3, 4)
