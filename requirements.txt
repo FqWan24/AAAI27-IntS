@@ -1,0 +1,4 @@
+torch>=2.6,<3
+torchvision>=0.21,<1
+open_clip_torch==3.3.0
+numpy>=1.26,<3
